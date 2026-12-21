@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+# Set a consistent dark Qt/GTK preference for the live user and future users.
+mkdir -p /etc/skel/.config
+cat > /etc/skel/.config/kdeglobals <<'EOF'
+[General]
+ColorScheme=Ps-Geo
+Name=Ps-◇
+font=Noto Sans,10,-1,5,50,0,0,0,0,0
+fixed=JetBrains Mono,10,-1,5,50,0,0,0,0,0
+
+[KDE]
+widgetStyle=Breeze
+EOF
+# NetworkManager must be enabled in both live and installed sessions.
+systemctl enable NetworkManager.service || true
+systemctl enable sddm.service || true
+# Keep the default session lean; do not enable unnecessary background services.
+exit 0
