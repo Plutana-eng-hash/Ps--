@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+APP_DIR=/opt/plutana
+ENGINE=/usr/lib/plutana/plutana-launcher
+GAME_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/plutana"
+mkdir -p "$GAME_HOME/.minecraft"
+export PLUTANA_ROOT_DIR="$GAME_HOME"
+export PLUTANA_GAME_DIR="$GAME_HOME/.minecraft"
+export PLUTANA_VERSION_DIR="$APP_DIR/versions/Plutana-1.16.5"
+export PLUTANA_JAVA_PATH="${PLUTANA_JAVA_PATH:-$APP_DIR/runtime/bin/java}"
+export PLUTANA_MEMORY="${PLUTANA_MEMORY:-2}"
+if [ ! -x "$PLUTANA_JAVA_PATH" ]; then
+  PLUTANA_JAVA_PATH="$(command -v java || true)"
+  export PLUTANA_JAVA_PATH
+fi
+if [ -z "${PLUTANA_USERNAME:-}" ]; then
+  if command -v zenity >/dev/null 2>&1; then
+    PLUTANA_USERNAME="$(zenity --entry --title='Ps-◇ • Plutana 1.16.5' --text='Choose your offline player name:' --entry-text='Player' --width=360)" || exit 0
+  else
+    printf 'Player name: '; read -r PLUTANA_USERNAME
+  fi
+fi
+case "$PLUTANA_USERNAME" in ''|*[!A-Za-z0-9_]*)
+  zenity --error --text='Use 1–16 letters, numbers, or underscores.' 2>/dev/null || true
+  exit 2 ;;
+esac
+if [ "${#PLUTANA_USERNAME}" -gt 16 ]; then
+  zenity --error --text='Minecraft names must be 16 characters or fewer.' 2>/dev/null || true
+  exit 2
+fi
+export PLUTANA_USERNAME
+if [ -z "${PLUTANA_JAVA_PATH:-}" ] || [ ! -x "$PLUTANA_JAVA_PATH" ]; then
+  zenity --error --title='Java 8 runtime missing' --text='The Plutana Java runtime was not found. Install a compatible Java 8 runtime and set PLUTANA_JAVA_PATH.' 2>/dev/null || true
+  exit 1
+fi
+exec "$ENGINE" --launch
