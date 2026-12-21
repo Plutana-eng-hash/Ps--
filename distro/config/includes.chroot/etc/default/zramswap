@@ -1,0 +1,4 @@
+# Use compressed RAM swap to reduce hard swapping on low-memory PCs.
+ALGO=zstd
+PERCENT=50
+PRIORITY=100
