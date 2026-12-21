@@ -60,6 +60,33 @@ chmod 0755 "$APP_ROOT/runtime/bin/java"
 
 find config/hooks -type f -name "*.hook.chroot" -exec chmod 0755 {} +
 
+# Debian moved Contents indexes into each component directory (main/).
+# Debian live-build still requests the obsolete suite-root URL; patch its
+# linux-image helper so kernel detection uses the current archive layout.
+python3 - <<'PY'
+from pathlib import Path
+roots = [Path("/usr/lib/live/build"), Path("/usr/share/live/build")]
+patched = []
+old = "/Contents-${LB_ARCHITECTURES}.gz"
+new = "/main/Contents-${LB_ARCHITECTURES}.gz"
+for root in roots:
+    if not root.exists():
+        continue
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        try:
+            source = path.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        if old in source:
+            path.write_text(source.replace(old, new))
+            patched.append(str(path))
+if not patched:
+    raise SystemExit("Could not locate live-build Contents index URL to patch")
+print("Patched live-build Contents index URL in:", ", ".join(patched))
+PY
+
 lb config \
   --mode debian \
   --distribution trixie \
