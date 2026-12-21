@@ -10,6 +10,26 @@ rm -rf config
 mkdir -p config
 cp -a distro/config/. config/
 
+# Debian's live-build bootloader templates contain absolute symlinks into
+# /usr/lib. live-build copies these templates into the chroot and then
+# dereferences them there, where the host packages are not installed.
+# Stage real files in the local bootloader override so the chroot copy works.
+mkdir -p config/bootloaders/isolinux config/bootloaders/syslinux_common
+for required in \
+  /usr/share/live/build/bootloaders/isolinux/isolinux.bin \
+  /usr/share/live/build/bootloaders/syslinux_common/vesamenu.c32; do
+  if [[ ! -e "$required" ]]; then
+    echo "Required live-build bootloader template is missing: $required" >&2
+    exit 1
+  fi
+done
+cp -aL /usr/share/live/build/bootloaders/isolinux/. \
+  config/bootloaders/isolinux/
+cp -aL /usr/share/live/build/bootloaders/syslinux_common/. \
+  config/bootloaders/syslinux_common/
+test -s config/bootloaders/isolinux/isolinux.bin
+test -s config/bootloaders/syslinux_common/vesamenu.c32
+
 # Assemble the Linux-native Plutana application into the live filesystem.
 APP_ROOT="config/includes.chroot/opt/plutana"
 VERSION_DIR="$APP_ROOT/versions/Plutana-1.16.5"
