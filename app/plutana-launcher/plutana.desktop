@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Plutana Minecraft 1.16.5
+GenericName=Minecraft Client
+Comment=Launch the Plutana standalone Minecraft 1.16.5 client
+Exec=/usr/bin/plutana
+Icon=applications-games
+Terminal=true
+Categories=Game;
+StartupNotify=false
