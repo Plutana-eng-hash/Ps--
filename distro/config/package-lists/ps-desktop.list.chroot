@@ -23,6 +23,7 @@ sudo
 vim-tiny
 less
 htop
+zenity
 udisks2
 polkit-kde-agent-1
 # Installer and filesystem tools
