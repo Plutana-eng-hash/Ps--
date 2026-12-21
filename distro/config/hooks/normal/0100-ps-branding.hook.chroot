@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
-# Set a consistent dark Qt/GTK preference for the live user and future users.
-mkdir -p /etc/skel/.config
+# Ps-◇ desktop identity and first-login defaults.
+install -d /etc/skel/.config /etc/skel/.config/autostart /usr/share/backgrounds
 cat > /etc/skel/.config/kdeglobals <<'EOF'
 [General]
 ColorScheme=Ps-Geo
@@ -12,8 +12,15 @@ fixed=JetBrains Mono,10,-1,5,50,0,0,0,0,0
 [KDE]
 widgetStyle=Breeze
 EOF
-# NetworkManager must be enabled in both live and installed sessions.
+# Use the supplied clean Ps-◇ wallpaper in Plasma sessions.
+cat > /etc/skel/.config/autostart/ps-wallpaper.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Ps-◇ Wallpaper
+Exec=plasma-apply-wallpaperimage /usr/share/backgrounds/ps-geo.svg
+X-KDE-autostart-phase=2
+EOF
+# NetworkManager and the display manager should start in live sessions.
 systemctl enable NetworkManager.service || true
 systemctl enable sddm.service || true
-# Keep the default session lean; do not enable unnecessary background services.
 exit 0
