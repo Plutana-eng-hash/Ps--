@@ -31,8 +31,8 @@ polkit-kde-agent-1
 calamares
 parted
 gparted
-grub-efi-amd64
-grub-pc
+# GRUB bootloader binaries are supplied by the ISO build host; the
+# installed system's bootloader is selected by Calamares at install time.
 # Windows application compatibility (x86_64)
 wine
 wine64
