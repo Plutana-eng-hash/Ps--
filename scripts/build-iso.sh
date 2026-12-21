@@ -30,12 +30,11 @@ mkdir -p "$ASSET_CACHE"
 download_release_asset() {
   local name="$1" asset_id="$2" destination="$ASSET_CACHE/$1"
   if [[ ! -s "$destination" ]]; then
-    local headers=(-H "Accept: application/octet-stream")
-    if [[ -n "${GITHUB_TOKEN:-}" ]]; then
-      headers+=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
-    fi
+    # This is a public release in a different repository. The workflow's
+    # GITHUB_TOKEN is scoped to Ps-- and makes cross-repository requests look
+    # like missing assets (404), so deliberately use anonymous public access.
     curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
-      "${headers[@]}" \
+      -H "Accept: application/octet-stream" \
       "https://api.github.com/repos/Plutana-eng-hash/1.16.5-Cli/releases/assets/${asset_id}" \
       -o "$destination.tmp"
     test -s "$destination.tmp"
