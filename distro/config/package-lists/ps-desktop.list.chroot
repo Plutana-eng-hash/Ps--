@@ -24,6 +24,7 @@ vim-tiny
 less
 htop
 zenity
+zram-tools
 udisks2
 polkit-kde-agent-1
 # Installer and filesystem tools
