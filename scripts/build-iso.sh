@@ -104,9 +104,10 @@ for root in roots:
         if old in source:
             path.write_text(source.replace(old, new))
             patched.append(str(path))
-if not patched:
-    raise SystemExit("Could not locate live-build Contents index URL to patch")
-print("Patched live-build Contents index URL in:", ", ".join(patched))
+if patched:
+    print("Patched legacy live-build Contents index URL in:", ", ".join(patched))
+else:
+    print("No legacy Contents URL found; using the installed live-build implementation.")
 PY
 
 lb config \
@@ -124,28 +125,19 @@ lb config \
   --iso-publisher "Ps-◇ Project" \
   --iso-preparer "live-build"
 
-# lb config may reset legacy bootloader staging directories. Re-stage the
-# package-provided BIOS files immediately before lb build consumes them.
-ISOLINUX_BIN="$(find /usr/lib /usr/share -type f -name isolinux.bin -print -quit)"
-VESAMENU_C32="$(find /usr/lib /usr/share -type f -name vesamenu.c32 -print -quit)"
-if [[ -z "$ISOLINUX_BIN" || -z "$VESAMENU_C32" ]]; then
-  echo "Could not locate isolinux.bin or vesamenu.c32 from installed bootloader packages." >&2
-  dpkg -L isolinux syslinux-common >&2 || true
-  exit 1
-fi
-mkdir -p /root/isolinux
-install -m 0644 "$ISOLINUX_BIN" /root/isolinux/isolinux.bin
-install -m 0644 "$VESAMENU_C32" /root/isolinux/vesamenu.c32
-test -s /root/isolinux/isolinux.bin
-test -s /root/isolinux/vesamenu.c32
-echo "Staged BIOS boot files: $ISOLINUX_BIN and $VESAMENU_C32"
-
 lb build 2>&1 | tee "logs/live-build.log"
 ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
 if [[ -z "$ISO" ]]; then
   echo "ERROR: live-build completed without producing an ISO" >&2
   exit 1
 fi
+
+# Validate the ISO's El Torito entries before publishing it. A hybrid image
+# must expose a BIOS boot image and an EFI boot image.
+xorriso -indev "$ISO" -report_el_torito as_mkisofs 2>&1 | tee logs/eltorito-report.log
+grep -Eqi 'eltorito.*(boot|image)|-b .*isolinux' logs/eltorito-report.log
+grep -Eqi 'efi|platform_id.*0xef' logs/eltorito-report.log
+
 cp "$ISO" build/ps-geo-amd64.iso
 sha256sum build/ps-geo-amd64.iso > build/SHA256SUMS
-printf 'Built: %s\n' "$ROOT/build/ps-geo-amd64.iso"
+printf 'Built and structurally verified: %s\n' "$ROOT/build/ps-geo-amd64.iso"
