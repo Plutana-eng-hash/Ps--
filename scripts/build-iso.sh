@@ -10,22 +10,6 @@ rm -rf config
 mkdir -p config
 cp -a distro/config/. config/
 
-# Ubuntu installs the BIOS boot files in /usr/lib, while this live-build
-# release expects the legacy user bootloader directory under HOME.
-# Stage the real package files at the exact paths used by live-build.
-ISOLINUX_BIN="$(find /usr/lib /usr/share -type f -name isolinux.bin -print -quit)"
-VESAMENU_C32="$(find /usr/lib /usr/share -type f -name vesamenu.c32 -print -quit)"
-if [[ -z "$ISOLINUX_BIN" || -z "$VESAMENU_C32" ]]; then
-  echo "Could not locate isolinux.bin or vesamenu.c32 from installed bootloader packages." >&2
-  dpkg -L isolinux syslinux-common >&2 || true
-  exit 1
-fi
-mkdir -p /root/isolinux
-install -m 0644 "$ISOLINUX_BIN" /root/isolinux/isolinux.bin
-install -m 0644 "$VESAMENU_C32" /root/isolinux/vesamenu.c32
-test -s /root/isolinux/isolinux.bin
-test -s /root/isolinux/vesamenu.c32
-
 # Assemble the Linux-native Plutana application into the live filesystem.
 APP_ROOT="config/includes.chroot/opt/plutana"
 VERSION_DIR="$APP_ROOT/versions/Plutana-1.16.5"
@@ -139,6 +123,22 @@ lb config \
   --iso-volume "PS_GEO_LIVE" \
   --iso-publisher "Ps-◇ Project" \
   --iso-preparer "live-build"
+
+# lb config may reset legacy bootloader staging directories. Re-stage the
+# package-provided BIOS files immediately before lb build consumes them.
+ISOLINUX_BIN="$(find /usr/lib /usr/share -type f -name isolinux.bin -print -quit)"
+VESAMENU_C32="$(find /usr/lib /usr/share -type f -name vesamenu.c32 -print -quit)"
+if [[ -z "$ISOLINUX_BIN" || -z "$VESAMENU_C32" ]]; then
+  echo "Could not locate isolinux.bin or vesamenu.c32 from installed bootloader packages." >&2
+  dpkg -L isolinux syslinux-common >&2 || true
+  exit 1
+fi
+mkdir -p /root/isolinux
+install -m 0644 "$ISOLINUX_BIN" /root/isolinux/isolinux.bin
+install -m 0644 "$VESAMENU_C32" /root/isolinux/vesamenu.c32
+test -s /root/isolinux/isolinux.bin
+test -s /root/isolinux/vesamenu.c32
+echo "Staged BIOS boot files: $ISOLINUX_BIN and $VESAMENU_C32"
 
 lb build 2>&1 | tee "logs/live-build.log"
 ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
