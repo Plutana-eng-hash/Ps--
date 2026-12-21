@@ -47,7 +47,7 @@ jobs:
             debian-13-livebuild-${{ runner.os }}-
 
       - name: Build hybrid ISO
-        run: sudo ./scripts/build-iso.sh
+        run: sudo bash ./scripts/build-iso.sh
 
       - name: Verify ISO artifact
         run: |
