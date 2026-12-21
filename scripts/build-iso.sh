@@ -8,7 +8,7 @@ export LB_BOOTSTRAP_CONFIG=""
 # Use a clean build directory so stale binary artifacts cannot leak into releases.
 rm -rf config
 mkdir -p config/package-lists config/archives config/hooks/normal config/includes.chroot/usr/share/color-schemes config/includes.chroot/etc/skel/.config
-cp -a distro/config/. config/
+cp -a distro/config/. config/\nfind config/hooks -type f -name "*.hook.chroot" -exec chmod 0755 {} +
 
 lb clean --purge || true
 lb config \
