@@ -24,8 +24,13 @@ command -v tar >/dev/null || { echo "tar is required." >&2; exit 1; }
 
 # Pull the exact standalone JAR + matching JSON published by 1.16.5-Cli.
 RELEASE="https://github.com/Plutana-eng-hash/1.16.5-Cli/releases/download/plutana-client-1.16.5-standalone"
-curl --fail --location --retry 3 "$RELEASE/Plutana-1.16.5.jar" -o "$VERSION_DIR/Plutana-1.16.5.jar"
-curl --fail --location --retry 3 "$RELEASE/Plutana-1.16.5.json" -o "$VERSION_DIR/Plutana-1.16.5.json"
+# Release assets may be private; use the workflow token when available.
+CURL_AUTH=()
+if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+  CURL_AUTH=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+fi
+curl --fail --location --retry 3 "${CURL_AUTH[@]}" "$RELEASE/Plutana-1.16.5.jar" -o "$VERSION_DIR/Plutana-1.16.5.jar"
+curl --fail --location --retry 3 "${CURL_AUTH[@]}" "$RELEASE/Plutana-1.16.5.json" -o "$VERSION_DIR/Plutana-1.16.5.json"
 python3 - "$VERSION_DIR" <<'PY'
 import json, pathlib, sys, zipfile
 root = pathlib.Path(sys.argv[1])
