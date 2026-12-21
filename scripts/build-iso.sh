@@ -22,21 +22,28 @@ command -v go >/dev/null || { echo "Go is required to build the Linux Plutana la
 command -v curl >/dev/null || { echo "curl is required." >&2; exit 1; }
 command -v tar >/dev/null || { echo "tar is required." >&2; exit 1; }
 
-# Pull the exact standalone JAR + matching JSON published by 1.16.5-Cli.
-RELEASE="https://github.com/Plutana-eng-hash/1.16.5-Cli/releases/download/plutana-client-1.16.5-standalone"
-# Release assets may be private; use the workflow token when available.
-CURL_AUTH=()
-if [[ -n "${GITHUB_TOKEN:-}" ]]; then
-  CURL_AUTH=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
-fi
+# Pull the exact standalone JAR + matching JSON from the GitHub Releases API.
+# The browser_download_url endpoint intermittently returns 404 on Actions runners;
+# the release-asset API endpoint with octet-stream negotiation is more reliable.
 ASSET_CACHE="$ROOT/.cache/plutana-assets"
 mkdir -p "$ASSET_CACHE"
-for asset in Plutana-1.16.5.jar Plutana-1.16.5.json; do
-  if [[ ! -s "$ASSET_CACHE/$asset" ]]; then
-    curl --fail --location --retry 3 "${CURL_AUTH[@]}" "$RELEASE/$asset" -o "$ASSET_CACHE/$asset.tmp"
-    mv "$ASSET_CACHE/$asset.tmp" "$ASSET_CACHE/$asset"
+download_release_asset() {
+  local name="$1" asset_id="$2" destination="$ASSET_CACHE/$1"
+  if [[ ! -s "$destination" ]]; then
+    local headers=(-H "Accept: application/octet-stream")
+    if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+      headers+=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+    fi
+    curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+      "${headers[@]}" \
+      "https://api.github.com/repos/Plutana-eng-hash/1.16.5-Cli/releases/assets/${asset_id}" \
+      -o "$destination.tmp"
+    test -s "$destination.tmp"
+    mv "$destination.tmp" "$destination"
   fi
-done
+}
+download_release_asset "Plutana-1.16.5.jar" "888118689"
+download_release_asset "Plutana-1.16.5.json" "888118746"
 cp "$ASSET_CACHE/Plutana-1.16.5.jar" "$VERSION_DIR/Plutana-1.16.5.jar"
 cp "$ASSET_CACHE/Plutana-1.16.5.json" "$VERSION_DIR/Plutana-1.16.5.json"
 python3 - "$VERSION_DIR" <<'PY'
