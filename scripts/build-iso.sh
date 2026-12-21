@@ -22,48 +22,40 @@ command -v go >/dev/null || { echo "Go is required to build the Linux Plutana la
 command -v curl >/dev/null || { echo "curl is required." >&2; exit 1; }
 command -v tar >/dev/null || { echo "tar is required." >&2; exit 1; }
 
-# Download the exact standalone JAR + matching JSON from the private Plutana release.
-# Use the release browser_download_url with the PAT. The asset API endpoint can
-# return a misleading 404 on private releases even when the asset IDs are valid.
+# Use the exact client files committed in this repository. Copy them over the
+# cache on every run so stale cached release assets can never replace these files.
 ASSET_CACHE="$ROOT/.cache/plutana-assets"
+LOCAL_ASSETS="$ROOT/assets/plutana"
 mkdir -p "$ASSET_CACHE"
-if [[ -z "${GITHUB_TOKEN:-}" ]]; then
-  echo "Missing PLUTANA_REPO_TOKEN: add a fine-grained PAT with access to Plutana-eng-hash/1.16.5-Cli and Contents: Read-only." >&2
-  exit 1
-fi
-download_release_asset() {
-  local name="$1" destination="$ASSET_CACHE/$1" url="$2"
-  if [[ ! -s "$destination" ]]; then
-    rm -f "$destination.tmp"
-    if ! curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
-      --user-agent "Ps-Geo-ISO-Build" \
-      -H "Authorization: Bearer $GITHUB_TOKEN" \
-      -H "Accept: application/octet-stream" \
-      "$url" -o "$destination.tmp"; then
-      rm -f "$destination.tmp"
-      echo "Could not download $name. Check that PLUTANA_REPO_TOKEN has access to private repository Plutana-eng-hash/1.16.5-Cli (Contents: Read-only)." >&2
-      exit 1
-    fi
-    test -s "$destination.tmp"
-    mv "$destination.tmp" "$destination"
+for name in Plutana-1.16.5.jar Plutana-1.16.5.json; do
+  if [[ ! -s "$LOCAL_ASSETS/$name" ]]; then
+    echo "Required repository asset is missing: assets/plutana/$name" >&2
+    exit 1
   fi
-}
-download_release_asset "Plutana-1.16.5.jar" \
-  "https://github.com/Plutana-eng-hash/1.16.5-Cli/releases/download/plutana-client-1.16.5-standalone/Plutana-1.16.5.jar"
-download_release_asset "Plutana-1.16.5.json" \
-  "https://github.com/Plutana-eng-hash/1.16.5-Cli/releases/download/plutana-client-1.16.5-standalone/Plutana-1.16.5.json"
+  cp "$LOCAL_ASSETS/$name" "$ASSET_CACHE/$name"
+done
 cp "$ASSET_CACHE/Plutana-1.16.5.jar" "$VERSION_DIR/Plutana-1.16.5.jar"
 cp "$ASSET_CACHE/Plutana-1.16.5.json" "$VERSION_DIR/Plutana-1.16.5.json"
 python3 - "$VERSION_DIR" <<'PY'
-import json, pathlib, sys, zipfile
+import hashlib, json, pathlib, sys, zipfile
 root = pathlib.Path(sys.argv[1])
-meta = json.loads((root / "Plutana-1.16.5.json").read_text())
+jar_path = root / "Plutana-1.16.5.jar"
+json_path = root / "Plutana-1.16.5.json"
+meta = json.loads(json_path.read_text())
 assert meta.get("id") == "Plutana-1.16.5", "Mismatched Plutana version JSON"
 assert meta.get("mainClass"), "Version JSON has no mainClass"
 assert meta.get("libraries"), "Version JSON has no libraries list"
-with zipfile.ZipFile(root / "Plutana-1.16.5.jar") as jar:
+expected = {
+    "Plutana-1.16.5.jar": "833abc0b5e39fcd3c94f82aeb0b378162868bba3bbf450b262d82028c24b11ec",
+    "Plutana-1.16.5.json": "26b9128a454564d7c5eaf7438d4dac17afd929e8d3570c6458e3c3d6ea56ecb6",
+}
+for path in (jar_path, json_path):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert digest == expected[path.name], f"{path.name} SHA256 mismatch: {digest}"
+with zipfile.ZipFile(jar_path) as jar:
     assert jar.testzip() is None, "Client JAR CRC check failed"
     assert meta["mainClass"].replace(".", "/") + ".class" in jar.namelist()
+print("Verified repository Plutana JAR + JSON and SHA256 checksums.")
 PY
 
 # Include a compatible Java 8 runtime so users do not need to install Java.
