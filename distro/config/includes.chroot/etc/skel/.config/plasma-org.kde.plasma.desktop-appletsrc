@@ -11,12 +11,12 @@ wallpaperplugin=org.kde.image
 immutability=1
 plugin=org.kde.plasma.kickoff
 [Containments][1][Applets][2][Configuration][General]
-favorites=applications:firefox-esr.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:systemsettings.desktop
+favorites=applications:firefox-esr.desktop,applications:org.kde.dolphin.desktop,applications:plutana.desktop,applications:org.kde.konsole.desktop,applications:systemsettings.desktop
 [Containments][1][Applets][3]
 immutability=1
 plugin=org.kde.plasma.icontasks
 [Containments][1][Applets][3][Configuration][General]
-launchers=applications:firefox-esr.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop
+launchers=applications:firefox-esr.desktop,applications:org.kde.dolphin.desktop,applications:plutana.desktop,applications:org.kde.konsole.desktop
 [Containments][1][Applets][4]
 immutability=1
 plugin=org.kde.plasma.systemtray
