@@ -22,27 +22,25 @@ command -v go >/dev/null || { echo "Go is required to build the Linux Plutana la
 command -v curl >/dev/null || { echo "curl is required." >&2; exit 1; }
 command -v tar >/dev/null || { echo "tar is required." >&2; exit 1; }
 
-# Pull the exact standalone JAR + matching JSON from the GitHub Releases API.
-# The browser_download_url endpoint intermittently returns 404 on Actions runners;
-# the release-asset API endpoint with octet-stream negotiation is more reliable.
+# Download the exact standalone JAR + matching JSON from the public GitHub release.
+# Use browser_download_url directly: the release-asset API's octet-stream endpoint
+# returns HTTP 403 for anonymous Actions runner requests.
 ASSET_CACHE="$ROOT/.cache/plutana-assets"
 mkdir -p "$ASSET_CACHE"
 download_release_asset() {
-  local name="$1" asset_id="$2" destination="$ASSET_CACHE/$1"
+  local name="$1" destination="$ASSET_CACHE/$1" url="$2"
   if [[ ! -s "$destination" ]]; then
-    # This is a public release in a different repository. The workflow's
-    # GITHUB_TOKEN is scoped to Ps-- and makes cross-repository requests look
-    # like missing assets (404), so deliberately use anonymous public access.
     curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
-      -H "Accept: application/octet-stream" \
-      "https://api.github.com/repos/Plutana-eng-hash/1.16.5-Cli/releases/assets/${asset_id}" \
-      -o "$destination.tmp"
+      --user-agent "Ps-Geo-ISO-Build" \
+      "$url" -o "$destination.tmp"
     test -s "$destination.tmp"
     mv "$destination.tmp" "$destination"
   fi
 }
-download_release_asset "Plutana-1.16.5.jar" "888118689"
-download_release_asset "Plutana-1.16.5.json" "888118746"
+download_release_asset "Plutana-1.16.5.jar" \
+  "https://github.com/Plutana-eng-hash/1.16.5-Cli/releases/download/plutana-client-1.16.5-standalone/Plutana-1.16.5.jar"
+download_release_asset "Plutana-1.16.5.json" \
+  "https://github.com/Plutana-eng-hash/1.16.5-Cli/releases/download/plutana-client-1.16.5-standalone/Plutana-1.16.5.json"
 cp "$ASSET_CACHE/Plutana-1.16.5.jar" "$VERSION_DIR/Plutana-1.16.5.jar"
 cp "$ASSET_CACHE/Plutana-1.16.5.json" "$VERSION_DIR/Plutana-1.16.5.json"
 python3 - "$VERSION_DIR" <<'PY'
