@@ -13,7 +13,7 @@ For a local Debian 13/Ubuntu build host with root/sudo and internet:
 ```bash
 sudo apt update
 sudo apt install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools
-sudo ./scripts/build-iso.sh
+sudo bash ./scripts/build-iso.sh
 ```
 
 The ISO is written to `build/`. Review the build log and test the image before distributing it.
