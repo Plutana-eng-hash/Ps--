@@ -70,6 +70,7 @@ lb config \
   --debian-installer none \
   --bootappend-live "boot=live components username=pslive hostname=ps-geo" \
   --apt-recommends false \
+  --security false \
   --iso-application "Ps-◇ Live" \
   --iso-volume "PS_GEO_LIVE" \
   --iso-publisher "Ps-◇ Project" \
