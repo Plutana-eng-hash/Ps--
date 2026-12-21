@@ -1,0 +1,51 @@
+# Core desktop
+kde-plasma-desktop
+sddm
+kwin-x11
+konsole
+dolphin
+ark
+plasma-nm
+network-manager
+network-manager-gnome
+wpasupplicant
+wireless-tools
+firmware-linux
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-realtek
+# Browser and basic utilities
+firefox-esr
+curl
+wget
+ca-certificates
+sudo
+vim-tiny
+less
+htop
+udisks2
+polkit-kde-agent-1
+# Installer and filesystem tools
+calamares
+parted
+gparted
+grub-efi-amd64
+grub-pc
+# Windows application compatibility (x86_64)
+wine
+wine64
+winetricks
+fonts-wine
+# Graphics and audio
+pipewire
+pipewire-audio
+wireplumber
+alsa-utils
+mesa-utils
+vulkan-tools
+# Fonts and theme support
+fonts-noto
+fonts-noto-color-emoji
+fonts-jetbrains-mono
+breeze
+breeze-gtk-theme
