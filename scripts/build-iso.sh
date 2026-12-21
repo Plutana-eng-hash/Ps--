@@ -23,29 +23,35 @@ command -v curl >/dev/null || { echo "curl is required." >&2; exit 1; }
 command -v tar >/dev/null || { echo "tar is required." >&2; exit 1; }
 
 # Download the exact standalone JAR + matching JSON from the private Plutana release.
-# The workflow's GITHUB_TOKEN belongs to this repository and cannot read the
-# private 1.16.5-Cli repository. PLUTANA_REPO_TOKEN must be a PAT with read access.
+# Use the release browser_download_url with the PAT. The asset API endpoint can
+# return a misleading 404 on private releases even when the asset IDs are valid.
 ASSET_CACHE="$ROOT/.cache/plutana-assets"
 mkdir -p "$ASSET_CACHE"
+if [[ -z "${GITHUB_TOKEN:-}" ]]; then
+  echo "Missing PLUTANA_REPO_TOKEN: add a fine-grained PAT with access to Plutana-eng-hash/1.16.5-Cli and Contents: Read-only." >&2
+  exit 1
+fi
 download_release_asset() {
-  local name="$1" destination="$ASSET_CACHE/$1" asset_id="$2"
+  local name="$1" destination="$ASSET_CACHE/$1" url="$2"
   if [[ ! -s "$destination" ]]; then
-    if [[ -z "${GITHUB_TOKEN:-}" ]]; then
-      echo "Missing PLUTANA_REPO_TOKEN: add a token with read access to Plutana-eng-hash/1.16.5-Cli as a Ps-- repository secret." >&2
-      exit 1
-    fi
-    curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+    rm -f "$destination.tmp"
+    if ! curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
       --user-agent "Ps-Geo-ISO-Build" \
       -H "Authorization: Bearer $GITHUB_TOKEN" \
       -H "Accept: application/octet-stream" \
-      "https://api.github.com/repos/Plutana-eng-hash/1.16.5-Cli/releases/assets/$asset_id" \
-      -o "$destination.tmp"
+      "$url" -o "$destination.tmp"; then
+      rm -f "$destination.tmp"
+      echo "Could not download $name. Check that PLUTANA_REPO_TOKEN has access to private repository Plutana-eng-hash/1.16.5-Cli (Contents: Read-only)." >&2
+      exit 1
+    fi
     test -s "$destination.tmp"
     mv "$destination.tmp" "$destination"
   fi
 }
-download_release_asset "Plutana-1.16.5.jar" "888118689"
-download_release_asset "Plutana-1.16.5.json" "888118746"
+download_release_asset "Plutana-1.16.5.jar" \
+  "https://github.com/Plutana-eng-hash/1.16.5-Cli/releases/download/plutana-client-1.16.5-standalone/Plutana-1.16.5.jar"
+download_release_asset "Plutana-1.16.5.json" \
+  "https://github.com/Plutana-eng-hash/1.16.5-Cli/releases/download/plutana-client-1.16.5-standalone/Plutana-1.16.5.json"
 cp "$ASSET_CACHE/Plutana-1.16.5.jar" "$VERSION_DIR/Plutana-1.16.5.jar"
 cp "$ASSET_CACHE/Plutana-1.16.5.json" "$VERSION_DIR/Plutana-1.16.5.json"
 python3 - "$VERSION_DIR" <<'PY'
