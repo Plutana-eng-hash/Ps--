@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-lb clean --purge || true
-mkdir -p build logs
+mkdir -p build logs cache .cache/plutana-assets
+# Keep live-build package/stage caches between workflow runs. Do not purge them here.
 
 # Start from the version-controlled live-build configuration.
 rm -rf config
@@ -29,8 +29,16 @@ CURL_AUTH=()
 if [[ -n "${GITHUB_TOKEN:-}" ]]; then
   CURL_AUTH=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
 fi
-curl --fail --location --retry 3 "${CURL_AUTH[@]}" "$RELEASE/Plutana-1.16.5.jar" -o "$VERSION_DIR/Plutana-1.16.5.jar"
-curl --fail --location --retry 3 "${CURL_AUTH[@]}" "$RELEASE/Plutana-1.16.5.json" -o "$VERSION_DIR/Plutana-1.16.5.json"
+ASSET_CACHE="$ROOT/.cache/plutana-assets"
+mkdir -p "$ASSET_CACHE"
+for asset in Plutana-1.16.5.jar Plutana-1.16.5.json; do
+  if [[ ! -s "$ASSET_CACHE/$asset" ]]; then
+    curl --fail --location --retry 3 "${CURL_AUTH[@]}" "$RELEASE/$asset" -o "$ASSET_CACHE/$asset.tmp"
+    mv "$ASSET_CACHE/$asset.tmp" "$ASSET_CACHE/$asset"
+  fi
+done
+cp "$ASSET_CACHE/Plutana-1.16.5.jar" "$VERSION_DIR/Plutana-1.16.5.jar"
+cp "$ASSET_CACHE/Plutana-1.16.5.json" "$VERSION_DIR/Plutana-1.16.5.json"
 python3 - "$VERSION_DIR" <<'PY'
 import json, pathlib, sys, zipfile
 root = pathlib.Path(sys.argv[1])
@@ -44,11 +52,13 @@ with zipfile.ZipFile(root / "Plutana-1.16.5.jar") as jar:
 PY
 
 # Include a compatible Java 8 runtime so users do not need to install Java.
-JAVA_ARCHIVE="$(mktemp)"
-trap 'rm -f "$JAVA_ARCHIVE"' EXIT
-curl --fail --location --retry 3 \
-  "https://api.adoptium.net/v3/binary/latest/8/ga/linux/x64/jre/hotspot/normal/eclipse" \
-  -o "$JAVA_ARCHIVE"
+JAVA_ARCHIVE="$ASSET_CACHE/temurin8-jre-linux-x64.tar.gz"
+if [[ ! -s "$JAVA_ARCHIVE" ]]; then
+  curl --fail --location --retry 3 \
+    "https://api.adoptium.net/v3/binary/latest/8/ga/linux/x64/jre/hotspot/normal/eclipse" \
+    -o "$JAVA_ARCHIVE.tmp"
+  mv "$JAVA_ARCHIVE.tmp" "$JAVA_ARCHIVE"
+fi
 tar -xzf "$JAVA_ARCHIVE" --strip-components=1 -C "$APP_ROOT/runtime"
 test -x "$APP_ROOT/runtime/bin/java"
 
