@@ -31,6 +31,22 @@ jobs:
           sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
           df -h /
 
+      - name: Restore live-build and Debian package caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            cache/
+            /var/cache/apt/archives/
+          key: ps-livebuild-${{ runner.os }}-${{ hashFiles('distro/config/package-lists/**', 'distro/config/archives/**') }}
+          restore-keys: |
+            ps-livebuild-${{ runner.os }}-
+
+      - name: Cache Plutana client and Java downloads
+        uses: actions/cache@v4
+        with:
+          path: .cache/plutana-assets/
+          key: ps-plutana-assets-v1
+
       - name: Install build tools
         run: |
           sudo apt-get update
@@ -38,14 +54,6 @@ jobs:
             live-build debootstrap squashfs-tools xorriso \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             qemu-system-x86 ovmf golang-go curl ca-certificates
-
-      - name: Cache downloaded Debian packages
-        uses: actions/cache@v4
-        with:
-          path: /var/cache/apt/archives
-          key: debian-13-livebuild-${{ runner.os }}-${{ hashFiles('distro/config/package-lists/**') }}
-          restore-keys: |
-            debian-13-livebuild-${{ runner.os }}-
 
       - name: Build hybrid ISO
         env:
