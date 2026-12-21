@@ -58,3 +58,11 @@ To install to an internal HDD/SSD, boot the live USB and launch the installer if
 ## License and branding
 
 This repository's scripts/configuration are provided under the MIT License. Individual packages and assets retain their own licenses. Do not add proprietary Windows fonts, icons, wallpapers, DLLs, or codecs without redistribution rights. Ps-◇ is independent and is not affiliated with Microsoft. "Windows-11-inspired" describes layout only.
+
+## Included Plutana Minecraft application
+
+Ps-◇ includes **Plutana Minecraft 1.16.5** as a Start-menu application. The ISO build downloads the standalone JAR and matching JSON from the `Plutana-eng-hash/1.16.5-Cli` release, verifies both, bundles an Eclipse Temurin Java 8 runtime, and compiles the repository's Go launcher engine for Linux. The Windows Forms EXE is not used on Linux.
+
+Launch **Plutana Minecraft 1.16.5** from the Start menu or run `plutana`. The first launch asks for an offline player name and downloads the required game libraries/assets; later launches reuse the local cache. Game files, libraries, assets, worlds and settings are stored in `~/.local/share/plutana/.minecraft`. The installed client files live under `/opt/plutana/versions/Plutana-1.16.5`.
+
+The launcher defaults to a 2 GiB Java heap to reduce memory pressure on low-end PCs. Set `PLUTANA_MEMORY=3` before launching to allocate 3 GiB. Minecraft performance still depends heavily on the PC's CPU, GPU, RAM and drivers.
