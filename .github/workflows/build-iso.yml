@@ -8,6 +8,7 @@ on:
       - "distro/**"
       - "scripts/**"
       - "app/**"
+      - "assets/plutana/**"
       - ".github/workflows/build-iso.yml"
       - "README.md"
 
@@ -56,9 +57,7 @@ jobs:
             qemu-system-x86 ovmf golang-go curl ca-certificates
 
       - name: Build hybrid ISO
-        env:
-          GITHUB_TOKEN: ${{ secrets.PLUTANA_REPO_TOKEN }}
-        run: sudo --preserve-env=GITHUB_TOKEN bash ./scripts/build-iso.sh
+        run: sudo bash ./scripts/build-iso.sh
 
       - name: Verify ISO artifact
         run: |
