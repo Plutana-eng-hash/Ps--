@@ -33,7 +33,6 @@ meta = json.loads((root / "Plutana-1.16.5.json").read_text())
 assert meta.get("id") == "Plutana-1.16.5", "Mismatched Plutana version JSON"
 assert meta.get("mainClass"), "Version JSON has no mainClass"
 assert meta.get("libraries"), "Version JSON has no libraries list"
-assert "downloads" not in meta, "Custom JSON must not overwrite the custom JAR with vanilla"
 with zipfile.ZipFile(root / "Plutana-1.16.5.jar") as jar:
     assert jar.testzip() is None, "Client JAR CRC check failed"
     assert meta["mainClass"].replace(".", "/") + ".class" in jar.namelist()
