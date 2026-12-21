@@ -115,7 +115,6 @@ lb config \
   --architectures amd64 \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
-  --debian-installer none \
   --initsystem systemd \
   --bootappend-live "boot=live components username=pslive hostname=ps-geo" \
   --apt-recommends false \
