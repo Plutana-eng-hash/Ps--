@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+lb clean --purge || true
 mkdir -p build logs
 
 # Start from the version-controlled live-build configuration.
@@ -60,7 +61,6 @@ chmod 0755 "$APP_ROOT/runtime/bin/java"
 
 find config/hooks -type f -name "*.hook.chroot" -exec chmod 0755 {} +
 
-lb clean --purge || true
 lb config \
   --mode debian \
   --distribution trixie \
