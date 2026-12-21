@@ -1,0 +1,68 @@
+name: Build Ps-◇ ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "distro/**"
+      - "scripts/**"
+      - ".github/workflows/build-iso.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ps-geo-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free runner space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          df -h /
+
+      - name: Install live-build toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
+            qemu-system-x86 ovmf
+
+      - name: Cache downloaded Debian packages
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/apt/archives
+          key: debian-13-livebuild-${{ runner.os }}-${{ hashFiles('distro/config/package-lists/**') }}
+          restore-keys: |
+            debian-13-livebuild-${{ runner.os }}-
+
+      - name: Build hybrid ISO
+        run: sudo ./scripts/build-iso.sh
+
+      - name: Verify ISO artifact
+        run: |
+          test -s build/ps-geo-amd64.iso
+          test -s build/SHA256SUMS
+          file build/ps-geo-amd64.iso
+          sha256sum -c build/SHA256SUMS
+
+      - name: Upload ISO and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps-iso
+          path: |
+            build/ps-geo-amd64.iso
+            build/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
