@@ -22,15 +22,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    container: debian:trixie
     timeout-minutes: 330
     steps:
-      # Checkout needs git inside the job container.
-      - name: Install checkout prerequisites
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates
-
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -49,16 +42,22 @@ jobs:
           restore-keys: |
             ps-livebuild-debian-trixie-
 
-      - name: Install build tools
+      # live-build must mount /proc, /dev/pts and other chroot filesystems.
+      # A privileged Debian container on the hosted runner permits these mounts;
+      # a GitHub Actions job-level container does not grant the needed capability.
+      - name: Build hybrid ISO in privileged Debian 13 container
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
-            grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
-            qemu-system-x86 ovmf golang-go curl ca-certificates python3 file
-
-      - name: Build hybrid ISO
-        run: bash ./scripts/build-iso.sh
+          docker run --privileged --rm \
+            --volume "${GITHUB_WORKSPACE}:/work" \
+            --workdir /work \
+            debian:trixie bash -Eeuo pipefail -c '
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
+                grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
+                qemu-system-x86 ovmf golang-go curl ca-certificates python3 file
+              bash ./scripts/build-iso.sh
+            '
 
       - name: Verify ISO artifact
         run: |
