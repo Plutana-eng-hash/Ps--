@@ -1,0 +1,60 @@
+# Ps-◇
+
+Ps-◇ is an experimental Debian 13 (trixie) live desktop image for x86_64 PCs. It uses KDE Plasma, a purple/black theme, NetworkManager, Firefox ESR, and an optional Wine compatibility stack.
+
+> **Compatibility notice:** Linux does not provide full Windows compatibility. Wine/Proton support is application-specific. Fortnite and other anti-cheat titles that do not permit Wine/Proton are unsupported. A Windows VM with GPU passthrough is a separate, hardware-intensive option.
+
+## Build
+
+The supported CI build is GitHub Actions: **Actions → Build Ps-◇ ISO → Run workflow**. Download the `ps-iso` artifact. The build targets Debian 13 amd64 and creates a hybrid ISO. The first build may take a while and needs several GB of free runner storage.
+
+For a local Debian 13/Ubuntu build host with root/sudo and internet:
+
+```bash
+sudo apt update
+sudo apt install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools
+sudo ./scripts/build-iso.sh
+```
+
+The ISO is written to `build/`. Review the build log and test the image before distributing it.
+
+## Current scope and limitations
+
+- x86_64 / amd64 only; UEFI and legacy BIOS hybrid boot are intended.
+- Live USB and live HDD boot; optional persistence requires a writable persistence partition or file configured by the user.
+- Calamares is included as an installer package, but its module configuration and end-to-end disk installation must be validated on target hardware before calling the installer production-ready.
+- Secure Boot signing is not configured.
+- Firefox ESR is supplied from Debian packages; this is not Mozilla's branded Firefox distribution unless Debian's applicable branding terms permit it.
+- Proprietary Windows assets and unlicensed codecs are not redistributed.
+
+## Compatibility
+
+Wine and Winetricks are included in the default image. Bottles and Steam/Proton are better installed by users as needed because they add substantial dependencies and storage. DXVK/VKD3D support depends on GPU drivers and Vulkan availability. See `docs/COMPATIBILITY.md`.
+
+## Minimum target
+
+- Minimum: 4 GiB RAM, dual-core x86_64 CPU, 25 GiB disk for installation.
+- Recommended: 8 GiB RAM, four CPU cores, SSD, Vulkan-capable GPU.
+- Target idle RAM: 1.2–1.8 GiB after login (hardware, services, display server and Plasma version affect this).
+- Target cold boot: 25–45 seconds on a typical SSD; USB and older hardware will be slower.
+- ISO budget: 4.5 GiB maximum target; Wine and KDE can push the actual image higher.
+
+## Rufus
+
+Select the downloaded ISO in Rufus, choose the USB device, and start. If Rufus asks, use **DD mode** for the most faithful raw image write. ISO mode may extract/reconstruct the filesystem and can alter boot behavior; use it only if DD mode is unavailable or fails. Writing erases the selected USB.
+
+Linux raw-write example (verify the device carefully; this destroys its contents):
+
+```bash
+lsblk
+sudo dd if=ps-*.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sync
+```
+
+Replace `/dev/sdX` with the whole USB device, not a partition such as `/dev/sdX1`.
+
+To install to an internal HDD/SSD, boot the live USB and launch the installer if configured. For manual partitioning use a GPT disk, a 512 MiB FAT32 EFI System Partition mounted at `/boot/efi`, and an ext4 root partition of at least 30 GiB. Install GRUB to the target disk. Back up data first.
+
+## License and branding
+
+This repository's scripts/configuration are provided under the MIT License. Individual packages and assets retain their own licenses. Do not add proprietary Windows fonts, icons, wallpapers, DLLs, or codecs without redistribution rights. Ps-◇ is independent and is not affiliated with Microsoft. "Windows-11-inspired" describes layout only.
