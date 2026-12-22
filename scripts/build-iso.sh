@@ -99,6 +99,8 @@ install -D -m 0644 app/ps-branding/ps-prompt.sh \
   config/includes.chroot/etc/profile.d/ps-prompt.sh
 install -D -m 0644 app/ps-branding/Ps-Obsidian.colorscheme \
   config/includes.chroot/usr/share/konsole/Ps-Obsidian.colorscheme
+install -D -m 0644 app/ps-branding/Ps-Obsidian.colors \
+  config/includes.chroot/usr/share/color-schemes/Ps-Obsidian.colors
 install -D -m 0644 app/ps-branding/Ps-Obsidian.profile \
   config/includes.chroot/etc/skel/.local/share/konsole/Ps-Obsidian.profile
 install -D -m 0644 app/ps-branding/Ps-Obsidian.profile \
