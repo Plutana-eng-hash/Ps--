@@ -75,7 +75,7 @@ GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
   -o "$BIN_DIR/plutana-launcher" ./app/plutana-launcher/main.go
 chmod 0755 "$BIN_DIR/plutana-launcher"
 # Build a small native C++ diagnostic; it reads procfs/sysfs and makes no changes.
-g++ -std=c++17 -O2 -pipe -Wall -Wextra -Wpedantic -Werror \
+g++ -std=c++17 -O2 -pipe -Wall -Wextra -Wpedantic -Werror -static-libstdc++ -static-libgcc \
   -o config/includes.chroot/usr/bin/ps-hardware-check app/ps-hardware-check/main.cpp
 chmod 0755 config/includes.chroot/usr/bin/ps-hardware-check
 config/includes.chroot/usr/bin/ps-hardware-check > /tmp/ps-hardware-check-smoke.txt
