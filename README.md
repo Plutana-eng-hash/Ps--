@@ -25,11 +25,12 @@ The ISO is written to `build/`. Review the build log and test the image before d
 - Calamares is included as an installer package, but its module configuration and end-to-end disk installation must be validated on target hardware before calling the installer production-ready.
 - Secure Boot signing is not configured.
 - Firefox ESR is supplied from Debian packages; this is not Mozilla's branded Firefox distribution unless Debian's applicable branding terms permit it.
+- A native C++ **Hardware & Compatibility Report** is available from the System menu (`ps-hardware-check`) to help diagnose detected CPU, RAM, firmware, graphics, Vulkan and network devices.
 - Proprietary Windows assets and unlicensed codecs are not redistributed.
 
 ## Compatibility
 
-Wine and Winetricks are included in the default image. Bottles and Steam/Proton are better installed by users as needed because they add substantial dependencies and storage. DXVK/VKD3D support depends on GPU drivers and Vulkan availability. See `docs/COMPATIBILITY.md`.
+Wine and Winetricks are included in the default image. Bottles and Steam/Proton are better installed by users as needed because they add substantial dependencies and storage. DXVK/VKD3D support depends on GPU drivers and Vulkan availability. See `docs/COMPATIBILITY.md`. Wine's upstream release cadence and Debian's packaged version are different; check `wine --version` on the actual ISO rather than assuming the newest upstream build is bundled.
 
 ## Minimum target
 
