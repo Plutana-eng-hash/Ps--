@@ -19,6 +19,7 @@ mkdir -p "$VERSION_DIR" "$APP_ROOT/runtime" "$BIN_DIR" \
   config/includes.chroot/usr/share/applications
 
 command -v go >/dev/null || { echo "Go is required to build the Linux Plutana launcher." >&2; exit 1; }
+command -v g++ >/dev/null || { echo "g++ is required to build the native hardware diagnostic." >&2; exit 1; }
 command -v curl >/dev/null || { echo "curl is required." >&2; exit 1; }
 command -v tar >/dev/null || { echo "tar is required." >&2; exit 1; }
 
@@ -73,6 +74,10 @@ test -x "$APP_ROOT/runtime/bin/java"
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
   -o "$BIN_DIR/plutana-launcher" ./app/plutana-launcher/main.go
 chmod 0755 "$BIN_DIR/plutana-launcher"
+# Build a small native C++ diagnostic; it reads procfs/sysfs and makes no changes.
+g++ -std=c++17 -O2 -pipe -Wall -Wextra -Wpedantic -Werror \
+  -o config/includes.chroot/usr/bin/ps-hardware-check app/ps-hardware-check/main.cpp
+chmod 0755 config/includes.chroot/usr/bin/ps-hardware-check
 install -m 0755 app/plutana-launcher/plutana config/includes.chroot/usr/bin/plutana
 install -m 0644 app/plutana-launcher/plutana.desktop \
   config/includes.chroot/usr/share/applications/plutana.desktop
