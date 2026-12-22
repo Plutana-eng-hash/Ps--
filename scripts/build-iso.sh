@@ -78,6 +78,8 @@ chmod 0755 "$BIN_DIR/plutana-launcher"
 g++ -std=c++17 -O2 -pipe -Wall -Wextra -Wpedantic -Werror \
   -o config/includes.chroot/usr/bin/ps-hardware-check app/ps-hardware-check/main.cpp
 chmod 0755 config/includes.chroot/usr/bin/ps-hardware-check
+config/includes.chroot/usr/bin/ps-hardware-check > /tmp/ps-hardware-check-smoke.txt
+grep -q "Ps-◇ Hardware & Compatibility Report" /tmp/ps-hardware-check-smoke.txt
 install -m 0755 app/plutana-launcher/plutana config/includes.chroot/usr/bin/plutana
 install -m 0644 app/plutana-launcher/plutana.desktop \
   config/includes.chroot/usr/share/applications/plutana.desktop
