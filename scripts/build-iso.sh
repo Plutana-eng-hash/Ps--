@@ -86,6 +86,48 @@ install -m 0644 app/plutana-launcher/plutana.desktop \
 install -m 0644 app/ps-hardware-check/ps-hardware-check.desktop \
   config/includes.chroot/usr/share/applications/ps-hardware-check.desktop
 
+# Ps-◇ local account utility. It is user-invoked from the System menu; it does
+# not interrupt first boot with dialogs or silently create a shared password.
+install -D -m 0755 app/ps-account-setup/create-local-user.sh \
+  config/includes.chroot/usr/local/sbin/ps-create-local-user
+install -m 0644 app/ps-account-setup/ps-account-setup.desktop \
+  config/includes.chroot/usr/share/applications/ps-account-setup.desktop
+
+# A consistent near-black / purple terminal and shell prompt for new and
+# existing users. Keep the prompt short: exactly "Ps-◇$" for normal users.
+install -D -m 0644 app/ps-branding/ps-prompt.sh \
+  config/includes.chroot/etc/profile.d/ps-prompt.sh
+install -D -m 0644 app/ps-branding/Ps-Obsidian.colorscheme \
+  config/includes.chroot/usr/share/konsole/Ps-Obsidian.colorscheme
+install -D -m 0644 app/ps-branding/Ps-Obsidian.profile \
+  config/includes.chroot/etc/skel/.local/share/konsole/Ps-Obsidian.profile
+install -D -m 0644 app/ps-branding/Ps-Obsidian.profile \
+  config/includes.chroot/usr/share/konsole/Ps-Obsidian.profile
+mkdir -p config/includes.chroot/etc/skel/.config
+cat > config/includes.chroot/etc/skel/.config/konsolerc <<'EOF'
+[Desktop Entry]
+DefaultProfile=Ps-Obsidian.profile
+[KonsoleWindow]
+RememberWindowSize=false
+[MainWindow]
+MenuBar=Disabled
+EOF
+cat > config/includes.chroot/etc/xdg/kdeglobals <<'EOF'
+[General]
+ColorScheme=Ps-Obsidian
+[KDE]
+widgetStyle=Breeze
+EOF
+# Debian's default bashrc sources /etc/bash.bashrc. Append the short prompt
+# after the distro defaults so it is consistent for live and installed users.
+cat >> config/includes.chroot/etc/bash.bashrc <<'EOF'
+
+# Ps-◇ shell identity
+if [ -r /etc/profile.d/ps-prompt.sh ]; then
+  . /etc/profile.d/ps-prompt.sh
+fi
+EOF
+
 # Keep the launcher's Java runtime executable after live-build copies the tree.
 chmod 0755 "$APP_ROOT/runtime/bin/java"
 
