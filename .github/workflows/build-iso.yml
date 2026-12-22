@@ -11,6 +11,7 @@ on:
       - "assets/plutana/**"
       - ".github/workflows/build-iso.yml"
       - "README.md"
+      - "docs/**"
 
 permissions:
   contents: read
