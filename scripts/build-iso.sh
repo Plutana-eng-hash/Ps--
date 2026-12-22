@@ -103,7 +103,7 @@ install -D -m 0644 app/ps-branding/Ps-Obsidian.profile \
   config/includes.chroot/etc/skel/.local/share/konsole/Ps-Obsidian.profile
 install -D -m 0644 app/ps-branding/Ps-Obsidian.profile \
   config/includes.chroot/usr/share/konsole/Ps-Obsidian.profile
-mkdir -p config/includes.chroot/etc/skel/.config
+mkdir -p config/includes.chroot/etc/skel/.config config/includes.chroot/etc/xdg
 cat > config/includes.chroot/etc/skel/.config/konsolerc <<'EOF'
 [Desktop Entry]
 DefaultProfile=Ps-Obsidian.profile
