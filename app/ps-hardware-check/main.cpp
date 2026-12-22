@@ -5,6 +5,7 @@
 #include <iostream>
 #include <map>
 #include <string>
+#include <thread>
 #include <sys/utsname.h>
 #include <unistd.h>
 #include <vector>
