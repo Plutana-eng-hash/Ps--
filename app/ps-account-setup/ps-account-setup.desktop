@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Create Local Account
+GenericName=Local user setup
+Comment=Create a private local Ps-◇ user account
+Exec=konsole --hold -e pkexec /usr/local/sbin/ps-create-local-user
+Icon=system-users
+Terminal=false
+Categories=System;Settings;
