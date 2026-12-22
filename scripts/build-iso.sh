@@ -81,6 +81,8 @@ chmod 0755 config/includes.chroot/usr/bin/ps-hardware-check
 install -m 0755 app/plutana-launcher/plutana config/includes.chroot/usr/bin/plutana
 install -m 0644 app/plutana-launcher/plutana.desktop \
   config/includes.chroot/usr/share/applications/plutana.desktop
+install -m 0644 app/ps-hardware-check/ps-hardware-check.desktop \
+  config/includes.chroot/usr/share/applications/ps-hardware-check.desktop
 
 # Keep the launcher's Java runtime executable after live-build copies the tree.
 chmod 0755 "$APP_ROOT/runtime/bin/java"
