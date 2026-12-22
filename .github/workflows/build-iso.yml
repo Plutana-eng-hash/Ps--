@@ -30,7 +30,9 @@ jobs:
 
       - name: Free runner space
         run: |
-          rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          # Hosted runner images may protect preinstalled SDK directories.
+          # Use sudo and never fail the ISO build on optional cleanup.
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet || true
           df -h /
 
       - name: Restore live-build and Debian package caches
