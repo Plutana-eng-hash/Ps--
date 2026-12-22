@@ -2,7 +2,7 @@
 Type=Application
 Name=Hardware & Compatibility Report
 Comment=Inspect detected hardware and Windows application compatibility
-Exec=konsole -e /usr/bin/ps-hardware-check
+Exec=/usr/bin/ps-hardware-check
 Icon=computer
-Terminal=false
+Terminal=true
 Categories=System;Monitor;
