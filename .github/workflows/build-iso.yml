@@ -1,9 +1,10 @@
-name: Build Ps-◇ ISO
+name: Build Ps-◇ bootable ISO
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ["v*"]
     paths:
       - "distro/**"
       - "scripts/**"
@@ -14,7 +15,7 @@ on:
       - "docs/**"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ps-geo-iso-${{ github.ref }}
@@ -22,6 +23,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build Debian live/install hybrid ISO
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     steps:
@@ -30,24 +32,19 @@ jobs:
 
       - name: Free runner space
         run: |
-          # Hosted runner images may protect preinstalled SDK directories.
-          # Use sudo and never fail the ISO build on optional cleanup.
           sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet || true
           df -h /
 
-      - name: Restore live-build and Debian package caches
+      - name: Restore live-build package cache
         uses: actions/cache@v4
         with:
           path: |
             cache/
             .cache/plutana-assets/
-          key: ps-livebuild-debian-trixie-${{ hashFiles('distro/config/package-lists/**', 'distro/config/archives/**') }}
+          key: ps-livebuild-trixie-${{ hashFiles('distro/config/package-lists/**', 'distro/config/archives/**') }}
           restore-keys: |
-            ps-livebuild-debian-trixie-
+            ps-livebuild-trixie-
 
-      # live-build must mount /proc, /dev/pts and other chroot filesystems.
-      # A privileged Debian container on the hosted runner permits these mounts;
-      # a GitHub Actions job-level container does not grant the needed capability.
       - name: Build hybrid ISO in privileged Debian 13 container
         run: |
           docker run --privileged --rm \
@@ -58,24 +55,40 @@ jobs:
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
                 live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
                 grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
-                qemu-system-x86 ovmf golang-go g++ curl ca-certificates python3 file
+                golang-go g++ curl ca-certificates python3 file
               bash ./scripts/build-iso.sh
             '
 
-      - name: Verify ISO artifact
+      - name: Verify image and checksum
         run: |
           test -s build/ps-geo-amd64.iso
           test -s build/SHA256SUMS
-          file build/ps-geo-amd64.iso
           sha256sum -c build/SHA256SUMS
+          file build/ps-geo-amd64.iso
+          ls -lh build/ps-geo-amd64.iso
+          xorriso -indev build/ps-geo-amd64.iso -report_el_torito plain
 
-      - name: Upload ISO and checksum
+      - name: Upload ISO, checksum and boot reports
         uses: actions/upload-artifact@v4
         with:
-          name: ps-iso
+          name: ps-geo-amd64-live-install-iso
           path: |
             build/ps-geo-amd64.iso
             build/SHA256SUMS
+            logs/eltorito-report.log
+            logs/iso-file-report.log
+            logs/live-build.log
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
+          retention-days: 30
+
+      - name: Publish tagged ISO release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            build/ps-geo-amd64.iso \
+            build/SHA256SUMS \
+            --title "Ps-◇ ${GITHUB_REF_NAME}" \
+            --notes "Bootable Ps-◇ Debian live/install ISO for amd64. Supports live USB boot and the included Calamares installer. Verify SHA256SUMS before writing. Rufus: use DD mode when prompted. Secure Boot is not yet signed/validated."
