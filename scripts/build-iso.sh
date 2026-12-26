@@ -100,6 +100,10 @@ install -D -m 0755 app/ps-compatibility/ps-compatibility-center \\
   config/includes.chroot/usr/bin/ps-compatibility-center
 install -m 0644 app/ps-compatibility/ps-compatibility-center.desktop \\
   config/includes.chroot/usr/share/applications/ps-compatibility-center.desktop
+install -m 0644 app/ps-compatibility/ps-run-exe.desktop \\
+  config/includes.chroot/usr/share/applications/ps-run-exe.desktop
+install -D -m 0644 app/ps-compatibility/mimeapps.list \\
+  config/includes.chroot/etc/skel/.config/mimeapps.list
 
 # A consistent near-black / purple terminal and shell prompt for new and
 # existing users. Keep the prompt short: exactly "Ps-◇$" for normal users.
