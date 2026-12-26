@@ -27,20 +27,33 @@ jobs:
           sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet || true
           df -h /
 
-      - name: Restore live-build package cache
+      - name: Set live-build cache epoch
+        id: cache-epoch
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Debian package and bootstrap caches
         uses: actions/cache@v4
         with:
           path: |
-            cache/
+            cache/packages.bootstrap
+            cache/packages.chroot
+            cache/packages.binary
+            cache/stages_bootstrap
             .cache/plutana-assets/
-          key: ps-livebuild-trixie-${{ hashFiles('distro/config/package-lists/**', 'distro/config/archives/**') }}
+          key: ps-livebuild-deps-trixie-${{ hashFiles('distro/config/package-lists/**', 'distro/config/archives/**') }}
           restore-keys: |
-            ps-livebuild-trixie-
+            ps-livebuild-deps-trixie-
+
+      - name: Restore installed system cache
+        uses: actions/cache@v4
+        with:
+          path: cache/stages_chroot
+          key: ps-livebuild-chroot-trixie-${{ steps.cache-epoch.outputs.week }}-${{ hashFiles('distro/config/**', 'app/**', 'assets/plutana/**', 'scripts/build-iso.sh') }}
 
       - name: Build hybrid ISO in privileged Debian 13 container
         run: |
           docker run --privileged --rm \
-            --volume "${GITHUB_WORKSPACE}:/work" \
+            --volume "$GITHUB_WORKSPACE:/work" \
             --workdir /work \
             debian:trixie bash -Eeuo pipefail -c '
               apt-get update
@@ -84,8 +97,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
+          gh release create "$GITHUB_REF_NAME" \
             build/ps-geo-amd64.iso \
             build/SHA256SUMS \
-            --title "Ps-◇ ${GITHUB_REF_NAME}" \
+            --title "Ps-◇ $GITHUB_REF_NAME" \
             --notes "Bootable Ps-◇ Debian live/install ISO for amd64. Supports live USB boot and the included Calamares installer. Verify SHA256SUMS before writing. Rufus: use DD mode when prompted. Secure Boot is not yet signed/validated."
