@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ps-◇ Compatibility Center
+GenericName=Windows Application Manager
+Comment=Run EXE files and manage isolated Wine profiles
+Exec=/usr/bin/ps-compatibility-center
+Icon=applications-windows
+Terminal=false
+Categories=System;Settings;Emulator;
+StartupNotify=true
