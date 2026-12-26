@@ -1,0 +1,19 @@
+# Windows user-space compatibility and gaming diagnostics.
+# Keep packages from Debian's signed repositories; do not add untrusted repos.
+wine
+wine64
+winetricks
+cabextract
+p7zip-full
+unzip
+dos2unix
+fonts-liberation
+fonts-crosextra-carlito
+winbind
+vulkan-tools
+libvulkan1
+mesa-vulkan-drivers
+gamemode
+mangohud
+kdialog
+konsole
