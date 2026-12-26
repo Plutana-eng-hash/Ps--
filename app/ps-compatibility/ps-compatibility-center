@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+TITLE="Ps-◇ Compatibility Center"
+if ! command -v kdialog >/dev/null 2>&1; then
+  echo "Install/run the KDE desktop to use the graphical Compatibility Center."
+  exit 1
+fi
+choose() {
+  kdialog --title "$TITLE" --menu "Manage Windows application compatibility" \
+    launch "Run a Windows .exe" \
+    prefixes "View isolated Wine profiles" \
+    dxvk "Install DXVK into a selected profile" \
+    vkd3d "Install VKD3D into a selected profile" \
+    winetricks "Open Winetricks for a selected profile" \
+    diagnostics "Check compatibility components" \
+    help "Compatibility and safety information"
+}
+while action="$(choose)"; do
+  case "$action" in
+    launch)
+      file="$(kdialog --title "$TITLE" --getopenfilename "$HOME" '*.exe *.EXE|Windows executable (*.exe)')"
+      [[ -n "$file" ]] && konsole --hold -e /usr/bin/ps-run-exe "$file" || true ;;
+    prefixes)
+      dir="${XDG_DATA_HOME:-$HOME/.local/share}/ps-geo/wine-prefixes"
+      mkdir -p "$dir"
+      kdialog --title "$TITLE" --msgbox "Isolated profiles are stored in:\n$dir\n\nEach executable gets a separate prefix by default." ;;
+    dxvk|vkd3d|winetricks)
+      command -v winetricks >/dev/null 2>&1 || { kdialog --error "Winetricks is not installed."; continue; }
+      prefix="$(kdialog --title "$TITLE" --getexistingdirectory "${XDG_DATA_HOME:-$HOME/.local/share}/ps-geo/wine-prefixes")"
+      [[ -n "$prefix" ]] || continue
+      export WINEPREFIX="$prefix"
+      case "$action" in
+        dxvk) winetricks -q dxvk ;;
+        vkd3d) winetricks -q vkd3d ;;
+        winetricks) konsole -e winetricks ;;
+      esac ;;
+    diagnostics)
+      report="Wine: $(wine --version 2>/dev/null || echo missing)\nWinetricks: $(winetricks --version 2>/dev/null || echo missing)\nVulkan: $(vulkaninfo --summary 2>&1 | head -n 12 || echo unavailable)\nDXVK package: $(dpkg-query -W -f='${Version}' dxvk 2>/dev/null || echo not-installed)"
+      kdialog --title "$TITLE" --msgbox "$report" ;;
+    help)
+      kdialog --title "$TITLE" --msgbox "Ps-◇ runs many Windows user-space applications through Wine. Compatibility varies by application and version. DXVK translates Direct3D 9/10/11 to Vulkan; VKD3D-Proton targets Direct3D 12. Both need suitable Vulkan drivers. Windows kernel drivers, Microsoft Store/UWP dependencies, and unsupported anti-cheat services do not become compatible. Never run unknown installers as root. Use a disposable prefix for untrusted software." ;;
+  esac
+done
