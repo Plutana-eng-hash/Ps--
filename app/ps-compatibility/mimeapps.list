@@ -1,0 +1,7 @@
+[Default Applications]
+application/x-ms-dos-executable=ps-run-exe.desktop
+application/vnd.microsoft.portable-executable=ps-run-exe.desktop
+
+[Added Associations]
+application/x-ms-dos-executable=ps-run-exe.desktop;
+application/vnd.microsoft.portable-executable=ps-run-exe.desktop;
