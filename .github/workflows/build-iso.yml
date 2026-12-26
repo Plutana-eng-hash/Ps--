@@ -53,12 +53,17 @@ jobs:
 
       - name: Verify image and checksum
         run: |
+          set -Eeuo pipefail
           test -s build/ps-geo-amd64.iso
           test -s build/SHA256SUMS
+          test -s logs/eltorito-report.log
+          test -s logs/iso-file-report.log
           sha256sum -c build/SHA256SUMS
           file build/ps-geo-amd64.iso
+          grep -Eqi 'efi|platform_id.*0xef' logs/eltorito-report.log
+          grep -Eqi 'ISO 9660|bootable' logs/iso-file-report.log
           ls -lh build/ps-geo-amd64.iso
-          xorriso -indev build/ps-geo-amd64.iso -report_el_torito plain
+          echo "ISO checksum and BIOS/UEFI boot reports verified."
 
       - name: Upload ISO, checksum and boot reports
         uses: actions/upload-artifact@v4
