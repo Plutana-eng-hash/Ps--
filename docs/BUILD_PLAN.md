@@ -1,58 +1,52 @@
 # Ps-◇ engineering and release plan
 
-## Corrections and product boundary
+## Product boundary
 
-"Full .exe compatibility" is not achievable on Linux. Ps-◇ targets broad application compatibility through Wine, Winetricks and optional Bottles; Proton is intended for Steam games. Compatibility is application- and version-specific. Windows kernel drivers, many Store/UWP apps and some protected games cannot run this way.
+"Full .exe compatibility" is not achievable on Linux. Ps-◇ targets broad Windows user-space compatibility through Wine/WoW64, Winetricks, DXVK and VKD3D. Steam/Proton is included for supported games; Bottles, Heroic and Lutris are optional Flathub apps. Compatibility is application- and version-specific. Windows kernel drivers, many Store/UWP apps and some protected games cannot run this way.
 
 Fortnite is unsupported: its Easy Anti-Cheat deployment does not provide supported Wine/Proton compatibility. A Windows VM with GPU passthrough is the theoretical alternative, but requires compatible IOMMU hardware, a dedicated GPU and substantial resources; it is not a practical lightweight-PC promise.
 
-This project uses Debian 13 amd64 assumptions. Inspect the live-build configuration and test before release. Do not redistribute Windows binaries/assets, proprietary fonts or codecs without rights. The UI is Windows-11-inspired, not Windows 11 and not affiliated with Microsoft. Firefox is obtained from Debian's Firefox ESR package; retain Debian/Mozilla attribution and trademark requirements.
+This project uses Debian 13 amd64 assumptions. Do not redistribute Windows binaries/assets, proprietary fonts or codecs without rights. The UI is Windows-11-inspired, not Windows 11 and not affiliated with Microsoft.
 
-## Phase 1 — Base
+## Base platform
 
-| Option | Strength | Trade-off |
-|---|---|---|
-| Debian + live-build | Mature packages, reproducible live ISO, stable base | Some packages lag rolling releases |
-| Ubuntu + live-build | Hardware support and broad ecosystem | More distribution services and customization |
-| Arch + archiso | New software and flexible image recipes | Rolling-release maintenance burden |
-| Alpine + mkosi | Small base | Desktop and binary compatibility integration work |
-| Debian + mkosi | Flexible image assembly | More custom installer/boot integration |
+Debian 13 + live-build is the selected base: mature signed packages, hybrid live media and a conventional Calamares installer. KDE Plasma provides the desktop shell without a custom compositor. An XFCE edition can be considered later for lower-RAM devices.
 
-Recommendation: Debian 13 + live-build. KDE Plasma provides a complete panel, launcher, system tray, settings and window manager without writing a compositor. An XFCE edition can be considered later for lower-RAM devices.
-
-## Phase 2 — Shell and visual system
+## Desktop and visual system
 
 - KDE Plasma panel at the bottom; Kickoff launcher; system tray and clock.
 - KWin window decorations; Breeze-derived icons and controls.
 - Palette: background #09080D; surface #15121D; elevated #211A2D; accent #A970FF; secondary accent #7542C8; text #F5F1FA; muted text #A9A1B5; border #30263D.
-- Spacing scale 4/8/12/16/24 px; 10–14 px corner radius.
 - Noto Sans UI font; JetBrains Mono for terminal/code.
-- GTK and Qt should use matching dark palettes. Wallpaper and any custom icon artwork must be original or appropriately licensed.
-- Avoid multiple panels, duplicate launchers, animations that cost battery, and unnecessary desktop extensions.
+- Avoid duplicate panels, excessive animations and unnecessary desktop extensions.
 
-## Phase 3 — Live/install
+## Live boot and installation
 
-- live-build creates an ISO-hybrid image; live-boot provides the live root and writable overlay.
-- Intended boot modes: UEFI and legacy BIOS on amd64. Secure Boot is not configured.
-- Persistence is optional and must be separately tested/configured on a writable USB partition or persistence file.
-- Calamares is included as the intended installer frontend. Its distro-specific module configuration, partitioning, bootloader installation and post-install behavior must be validated before a release is described as install-ready.
-- Suggested installed layout: GPT; 512 MiB FAT32 EFI System Partition mounted at /boot/efi; ext4 root at least 30 GiB; optional swap and separate /home. Install GRUB to the target disk.
+- live-build creates an ISO-hybrid image; live-boot supplies the live root and writable overlay.
+- UEFI and legacy BIOS boot are intended on amd64. Secure Boot is not signed or validated.
+- Calamares and Debian's calamares-settings-debian package are included, with a dedicated **Install Ps-◇ to Disk** launcher.
+- Persistence is optional and must be separately configured/tested on a writable USB partition or file; it is not automatically enabled.
+- Test partitioning, EFI bootloader installation, BIOS bootloader installation and first boot of the installed OS on disposable VM disks before claiming production readiness.
 
-## Phase 4 — CI
+## Windows and game compatibility
 
-The workflow builds one ISO, validates its checksum and uploads an artifact. It frees some runner storage and has a 330-minute timeout, below the six-hour ceiling. Keep the image under a 4.5 GiB target where practical. GitHub-hosted runners have limited free disk (often roughly 14 GiB available after image provisioning), and package extraction can exceed it. Do not build multiple images concurrently on one runner. Cache package archives only as an optimization, not as a correctness requirement.
+- Debian Wine/Wine64 plus i386 multiarch Wine runtime for 32-bit and 64-bit EXEs.
+- Winetricks, cabextract, 7-Zip and common fonts for runtime setup.
+- DXVK 32/64-bit for Direct3D 8/9/10/11 and VKD3D runtime libraries for Direct3D 12.
+- Steam installer and Steam device rules; Steam downloads its client/runtime and games on first launch.
+- GameMode and MangoHud for game performance monitoring.
+- Discover Flatpak backend and Flathub remote for optional Bottles, Heroic and Lutris. These are not bundled as complete runtimes to keep the base ISO smaller.
+- Keep package sources signed and official; avoid downloading random DLL bundles or installing untrusted Wine repositories.
 
-Hosted runners do not guarantee KVM or nested virtualization. CI should not claim successful hardware boot/install tests. Use software-emulated smoke tests only if runtime permits, or a dedicated self-hosted QEMU/KVM runner for BIOS, OVMF and disk-install testing.
+## CI and release
 
-## Phase 5 — Windows compatibility
+The workflow builds one hybrid ISO, checks its SHA256, inspects El Torito BIOS/EFI boot entries and uploads the ISO, checksum and logs. Pushes to main and version tags trigger builds; version tags publish GitHub Releases. Hosted runners do not guarantee KVM or nested virtualization, so a successful CI build is not a substitute for BIOS/UEFI boot and install testing.
 
-Default image: Wine/Wine64, Winetricks and Wine fonts. Add DXVK and VKD3D-Proton only after validating Vulkan driver coverage and packaging/licensing. Bottles and Steam/Proton are optional post-install choices to limit ISO size. Each prefix isolates dependencies. Do not bundle Microsoft DLLs or Windows runtime installers unless their licenses permit redistribution.
+## Release gates
 
-## Phase 6 — Release gates
+Test on QEMU BIOS and UEFI, then on physical hardware. Verify networking, Firefox HTTPS, audio, display, theme, 32-bit and 64-bit Wine sample apps, DXVK detection, Steam startup, Calamares installation to disposable disks and first boot of the installed system. Record hardware, package versions, exact app version and results. An ISO build passing is not equivalent to a successful installation.
 
-Test on QEMU BIOS and UEFI, then on physical UEFI hardware. Verify networking, Firefox HTTPS, audio, display, theme, Wine sample application, Calamares installation to a disposable disk and first boot of the installed system. Record hardware, package versions, test app version and results. An ISO build passing is not equivalent to a boot or installation passing.
-
-## Measurable targets (engineering goals, not measured results)
+## Engineering targets (not measured results)
 
 | Metric | Target |
 |---|---|
@@ -65,7 +59,3 @@ Test on QEMU BIOS and UEFI, then on physical UEFI hardware. Verify networking, F
 | Boot | UEFI + legacy BIOS intended |
 | Persistence | Optional; not enabled by default |
 | Installed disk | 25 GiB minimum; 40 GiB recommended |
-
-## Default app rationale
-
-KDE Plasma provides the shell; Dolphin and Ark provide file management/archive support; Konsole provides terminal access; Firefox ESR provides the browser; NetworkManager provides wired/wireless networking; Calamares provides the intended installer; Wine/Winetricks provide Windows compatibility. Avoid shipping a full office suite, multiple browsers, multiple terminals, Steam, Bottles and development toolchains in the base ISO.
