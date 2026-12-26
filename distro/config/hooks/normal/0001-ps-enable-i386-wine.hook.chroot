@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+# Add i386 multiarch after the normal amd64 package set has been installed.
+# This unlocks 32-bit Windows applications and the 32-bit Steam/Vulkan stack.
+dpkg --add-architecture i386
+apt-get update
+
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  wine32:i386 \
+  libvulkan1:i386 \
+  mesa-vulkan-drivers:i386 \
+  dxvk-wine32:i386 \
+  libvkd3d1:i386 \
+  libvkd3d-shader1:i386 \
+  steam-installer \
+  steam-devices
+
+# Register the official Flathub remote for Discover. If a mirror/network
+# outage prevents registration, keep the OS build usable and log a warning.
+if command -v flatpak >/dev/null 2>&1; then
+  flatpak remote-add --if-not-exists --system flathub \
+    https://dl.flathub.org/repo/flathub.flatpakrepo \
+    || echo "WARNING: Could not register Flathub; add it later from Discover/Flatpak."
+fi
+
+apt-get clean
+rm -rf /var/lib/apt/lists/*
