@@ -1,5 +1,7 @@
 # Desktop usability and maintenance tools for the Ps-◇ KDE shell.
 plasma-discover
+plasma-discover-backend-flatpak
+flatpak
 plasma-systemmonitor
 plasma-widgets-addons
 plasma-firewall
