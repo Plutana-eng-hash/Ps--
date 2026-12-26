@@ -9,6 +9,8 @@ Ps-◇ is an experimental Debian 13 (trixie) live desktop for x86_64 PCs. It com
 - KDE Plasma desktop with Ps-Obsidian dark styling and purple accents.
 - Firefox ESR, NetworkManager and wireless networking.
 - **Ps-◇ Compatibility Center** for launching EXE files, inspecting Wine/Vulkan components and managing per-app prefixes.
+- EXE file association: open supported Windows executables from the file manager with Ps-◇ Wine.
+- Expanded KDE utilities: Discover, System Monitor, Plasma widgets, Firewall, KDE Connect, archive tools, screenshot, document viewer, file manager and partition manager.
 - **ps-run-exe** command-line launcher. Each executable gets a separate 64-bit WoW64 Wine prefix by default.
 - Wine, Winetricks, cabextract, Vulkan tools, Mesa Vulkan drivers, GameMode and MangoHud from Debian packages.
 - Native C++ Hardware & Compatibility Report.
@@ -31,7 +33,7 @@ The ISO and SHA256 file are written to `build/`. A successful workflow artifact 
 
 ## Run Windows programs
 
-Open **Ps-◇ Compatibility Center** from the application menu, choose **Run a Windows .exe**, and select the file. Or use:
+Open **Ps-◇ Compatibility Center** from the application menu, choose **Run a Windows .exe**, and select the file. You can also open an EXE from Dolphin using its Ps-◇ Wine association. Or use:
 
 ```bash
 ps-run-exe "$HOME/Downloads/setup.exe"
