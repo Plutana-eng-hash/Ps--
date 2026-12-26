@@ -79,6 +79,99 @@ The hybrid ISO is intended to boot as a live system from USB or DVD, and include
 
 Select the ISO in Rufus and write it to the correct USB drive. If prompted, choose **DD Image mode** to preserve the hybrid image layout. **Writing erases the selected USB drive.** Back up important data first. Secure Boot is not yet signed or validated. Optional persistence is not automatically configured.
 
+## Simple run on Android
+
+You can test the **amd64 Ps-◇ ISO on an Android phone** with Termux and QEMU. This is an emulator-based test, not a native Android installation. Because most Android phones use ARM processors while this ISO is built for x86_64, QEMU must emulate the PC CPU in software; booting and using KDE can therefore be very slow and may heat the phone or drain its battery. Use this mainly to check whether the ISO boots and to collect diagnostic logs.
+
+### 1. Download the ISO
+
+1. Open the repository's **Actions** page: https://github.com/Plutana-eng-hash/Ps--/actions
+2. Open the latest successful **Build Ps-◇ bootable ISO** run.
+3. Under **Artifacts**, download **ps-geo-amd64-live-install-iso** and extract it.
+4. Make sure the extracted ISO is named `ps-geo-amd64.iso` and is in your Android **Download** folder.
+
+Only use an artifact from a successful run. If the run failed or has no artifact, the ISO is not ready yet.
+
+### 2. Install the Android apps
+
+- Install **Termux** from [F-Droid](https://f-droid.org/packages/com.termux/). Avoid the outdated Play Store build.
+- Install a VNC viewer such as [bVNC](https://play.google.com/store/apps/details?id=com.iiordanov.freebVNC).
+
+Open Termux and run:
+
+~~~bash
+pkg update -y
+pkg upgrade -y
+pkg install qemu-system-x86-64-headless qemu-utils -y
+termux-setup-storage
+~~~
+
+When Android asks for file access, allow it. If Termux cannot find the QEMU package, update Termux from F-Droid and retry.
+
+### 3. Prepare the ISO
+
+Run these commands in Termux:
+
+~~~bash
+mkdir -p ~/ps-iso-test
+cp ~/storage/downloads/ps-geo-amd64.iso ~/ps-iso-test/
+cd ~/ps-iso-test
+ls -lh ps-geo-amd64.iso
+~~~
+
+If the copy command says the file does not exist, check the exact ISO filename in your Download folder and adjust the command.
+
+### 4. Start the virtual PC
+
+In Termux, run:
+
+~~~bash
+cd ~/ps-iso-test
+qemu-system-x86_64 \
+  -machine q35 \
+  -accel tcg,thread=multi \
+  -cpu max \
+  -m 3072 \
+  -smp 2 \
+  -cdrom ps-geo-amd64.iso \
+  -boot order=d \
+  -vga std \
+  -nic user,model=virtio-net-pci \
+  -vnc 127.0.0.1:1 \
+  -serial file:serial.log \
+  -D qemu.log \
+  -d guest_errors,unimp \
+  -no-reboot
+~~~
+
+Keep this Termux session open while the virtual PC is running. The VM's display is available only locally on the phone.
+
+### 5. View the screen with bVNC
+
+Create a new VNC connection in bVNC with:
+
+- **Address / Host:** `127.0.0.1`
+- **Port:** `5901`
+- **Username / Password:** leave blank unless you configured one
+
+Connect to see the QEMU screen. Select the live boot option in the Ps-◇ boot menu. Do not choose the installer unless you are deliberately testing installation to a virtual disk; this command boots the ISO without creating an installation disk.
+
+### 6. Copy the diagnostic logs
+
+After the test, return to Termux. The QEMU process can be stopped with **Ctrl+C** in the session running it. Then run:
+
+~~~bash
+cd ~/ps-iso-test
+ls -lh qemu.log serial.log
+cat qemu.log
+cat serial.log
+termux-clipboard-set < qemu.log
+~~~
+
+Paste the clipboard contents into the GitHub issue or ChatGPT conversation. You can also share `serial.log` if it contains output. The QEMU log records guest errors and unimplemented emulation operations; it is **not** a complete Linux boot log. The serial log may be empty unless the booted kernel writes to the serial console. For a serial boot trace, open the GRUB boot entry for editing and append `console=ttyS0,115200` to its Linux kernel command line before booting. A screenshot of the last visible boot screen is also useful if startup stops.
+
+**Important:** This Android method is only for basic boot diagnostics. Slow graphics, low frame rates, or a timeout in QEMU do not by themselves prove the ISO is broken. Final compatibility still needs testing on an x86_64 PC or a properly configured x86_64 virtual machine.
+
 ## Plutana Minecraft
 
 The ISO build includes Plutana Minecraft 1.16.5, its matching JAR/JSON and a Temurin Java 8 runtime. Launch it from the application menu or run plutana. Game files, libraries, assets, worlds and settings are stored in ~/.local/share/plutana/.minecraft.
