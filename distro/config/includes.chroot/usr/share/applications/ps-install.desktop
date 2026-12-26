@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Ps-◇ to Disk
+GenericName=System Installer
+Comment=Install Ps-◇ onto an internal SSD or hard drive
+Exec=pkexec calamares
+Icon=calamares
+Terminal=false
+Categories=System;
+StartupNotify=true
