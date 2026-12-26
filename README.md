@@ -19,7 +19,7 @@ Ps-◇ is an experimental Debian 13 (trixie) live desktop for x86_64 PCs. It com
 
 ## Build the ISO
 
-The supported build is GitHub Actions: open **Actions → Build Ps-◇ ISO → Run workflow** and download the `ps-iso` artifact. Pushes affecting the distro, scripts, app, assets, workflow or documentation also trigger the build.
+The supported build is GitHub Actions: open **Actions → Build Ps-◇ bootable ISO → Run workflow** and download the `ps-geo-amd64-live-install-iso` artifact. Pushes to `main` and version tags trigger builds. Version tags beginning with `v` also publish the ISO and checksum as a GitHub Release.
 
 For a Debian 13/Ubuntu build host with root privileges and internet access:
 
@@ -66,9 +66,13 @@ Unsupported or limited categories include Windows kernel drivers, many Microsoft
 - Calamares is included, but its complete install flow must be validated before describing installation as production-ready.
 - The target idle RAM and boot-time figures are estimates, not measured guarantees.
 
+## Live USB and installation
+
+The hybrid ISO is intended to boot as a live system from USB or DVD, and includes Calamares plus Debian installer settings for installation to an internal SSD/HDD. Choose the live boot entry to try Ps-◇ without installing. Launch **Install Ps-◇ to Disk** from the application menu only when you intend to install. Carefully review every disk/partition change before confirming. The installer still needs VM and physical-hardware validation before a release can be called production-ready.
+
 ## Rufus
 
-Select the ISO in Rufus and write it to the correct USB drive. If prompted, DD mode is the most faithful raw image write. **Writing erases the selected USB drive.** Back up important data first.
+Select the ISO in Rufus and write it to the correct USB drive. If prompted, choose **DD Image mode** to preserve the hybrid image layout. **Writing erases the selected USB drive.** Back up important data first. Secure Boot is not yet signed or validated. Optional persistence is not automatically configured; see [Rufus and installation guide](docs/RUFUS.md).
 
 ## Plutana Minecraft
 
