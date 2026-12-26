@@ -1,4 +1,4 @@
-# Core desktop
+# KDE desktop and live system services
 kde-plasma-desktop
 sddm
 kwin-x11
@@ -14,6 +14,10 @@ firmware-linux
 firmware-linux-nonfree
 firmware-iwlwifi
 firmware-realtek
+live-boot
+live-config
+live-config-systemd
+live-tools
 # Browser and basic utilities
 firefox-esr
 curl
@@ -27,12 +31,12 @@ zenity
 zram-tools
 udisks2
 polkit-kde-agent-1
-# Installer and filesystem tools
+# Graphical installer and partition tools
 calamares
+calamares-settings-debian
 parted
 gparted
-# GRUB bootloader binaries are supplied by the ISO build host; the
-# installed system's bootloader is selected by Calamares at install time.
+os-prober
 # Windows application compatibility (x86_64)
 wine
 wine64
