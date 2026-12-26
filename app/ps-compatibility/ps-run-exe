@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+APP="${1:-}"
+shift || true
+if [[ -z "$APP" || ! -f "$APP" ]]; then
+  echo "Usage: ps-run-exe /path/to/program.exe [arguments...]" >&2
+  exit 2
+fi
+if ! command -v wine >/dev/null 2>&1; then
+  echo "Wine is not installed. Open Ps-◇ Compatibility Center to inspect available components." >&2
+  exit 127
+fi
+APP="$(realpath -- "$APP")"
+case "$APP" in *.exe|*.EXE) ;; *) echo "Selected file is not an .exe file." >&2; exit 2;; esac
+# Each program receives its own prefix by default; applications cannot silently
+# overwrite another application's Wine registry or DLL configuration.
+base="${XDG_DATA_HOME:-$HOME/.local/share}/ps-geo/wine-prefixes"
+mkdir -p "$base"
+slug="$(basename "$APP" | tr '[:upper:]' '[:lower:]' | sed 's/\.exe$//; s/[^a-z0-9._-]/-/g' | cut -c1-48)"
+[[ -n "$slug" ]] || slug="windows-app"
+prefix="$base/$slug"
+export WINEPREFIX="$prefix"
+export WINEARCH=win64
+export WINEDEBUG="${WINEDEBUG:--all}"
+export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:-}"
+if [[ ! -d "$prefix" ]]; then
+  echo "Creating isolated 64-bit WoW64 prefix: $prefix"
+  wineboot --init
+fi
+if command -v kdialog >/dev/null 2>&1; then
+  kdialog --passivepopup "Launching $(basename "$APP") with its own Wine profile" 4 || true
+fi
+exec wine "$APP" "$@"
