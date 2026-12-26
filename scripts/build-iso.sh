@@ -93,6 +93,14 @@ install -D -m 0755 app/ps-account-setup/create-local-user.sh \
 install -m 0644 app/ps-account-setup/ps-account-setup.desktop \
   config/includes.chroot/usr/share/applications/ps-account-setup.desktop
 
+# Windows EXE compatibility tools and the KDE Compatibility Center.
+install -D -m 0755 app/ps-compatibility/ps-run-exe \\
+  config/includes.chroot/usr/bin/ps-run-exe
+install -D -m 0755 app/ps-compatibility/ps-compatibility-center \\
+  config/includes.chroot/usr/bin/ps-compatibility-center
+install -m 0644 app/ps-compatibility/ps-compatibility-center.desktop \\
+  config/includes.chroot/usr/share/applications/ps-compatibility-center.desktop
+
 # A consistent near-black / purple terminal and shell prompt for new and
 # existing users. Keep the prompt short: exactly "Ps-◇$" for normal users.
 install -D -m 0644 app/ps-branding/ps-prompt.sh \
