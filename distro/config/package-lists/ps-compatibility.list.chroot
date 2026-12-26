@@ -1,8 +1,8 @@
-# Windows user-space compatibility and gaming diagnostics.
-# Keep packages from Debian's signed repositories; do not add untrusted repos.
+# Windows user-space compatibility and gaming stack from Debian signed repositories.
 wine
 wine64
 winetricks
+fonts-wine
 cabextract
 p7zip-full
 unzip
@@ -13,6 +13,11 @@ winbind
 vulkan-tools
 libvulkan1
 mesa-vulkan-drivers
+dxvk
+dxvk-wine64
+libvkd3d1
+libvkd3d-shader1
+vkd3d-compiler
 gamemode
 mangohud
 kdialog
