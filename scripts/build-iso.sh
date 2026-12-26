@@ -88,6 +88,65 @@ install -m 0644 app/ps-compatibility/ps-run-exe.desktop config/includes.chroot/u
 install -D -m 0644 app/ps-compatibility/mimeapps.list config/includes.chroot/etc/skel/.config/mimeapps.list
 install -m 0644 distro/config/includes.chroot/usr/share/applications/ps-install.desktop config/includes.chroot/usr/share/applications/
 
+# Ensure the live image always has a usable desktop account before SDDM starts.
+# live-config creates the live user during boot, but SDDM does not reliably
+# configure autologin for every Plasma session name. This live-only fallback
+# creates the same user if needed and writes an explicit X11 autologin drop-in.
+mkdir -p config/includes.chroot/usr/local/sbin \
+  config/includes.chroot/usr/lib/systemd/system \
+  config/includes.chroot/etc/systemd/system/display-manager.service.wants
+cat > config/includes.chroot/usr/local/sbin/ps-live-session-setup <<'EOF'
+#!/bin/sh
+set -eu
+
+# Never enable automatic login on an installed system.
+if ! grep -Eq '(^| )boot=live( |$)' /proc/cmdline; then
+  exit 0
+fi
+
+if ! id pslive >/dev/null 2>&1; then
+  useradd --create-home --shell /bin/bash --user-group pslive
+fi
+
+for group in sudo audio video plugdev netdev users; do
+  if getent group "$group" >/dev/null 2>&1; then
+    usermod -aG "$group" pslive
+  fi
+done
+
+install -d -o pslive -g pslive /home/pslive
+if [ -d /etc/skel ]; then
+  cp -an /etc/skel/. /home/pslive/
+fi
+chown -R pslive:pslive /home/pslive
+
+install -d -m 0755 /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/90-ps-live-autologin.conf <<'SDDM'
+[Autologin]
+User=pslive
+Session=plasmax11.desktop
+Relogin=false
+SDDM
+EOF
+chmod 0755 config/includes.chroot/usr/local/sbin/ps-live-session-setup
+cat > config/includes.chroot/usr/lib/systemd/system/ps-live-session-setup.service <<'EOF'
+[Unit]
+Description=Prepare Ps-◇ live desktop account and SDDM autologin
+DefaultDependencies=no
+After=local-fs.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ps-live-session-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=display-manager.service
+EOF
+ln -sfn /usr/lib/systemd/system/ps-live-session-setup.service \
+  config/includes.chroot/etc/systemd/system/display-manager.service.wants/ps-live-session-setup.service
+
 # Ps-Obsidian terminal and KDE color defaults.
 install -D -m 0644 app/ps-branding/ps-prompt.sh config/includes.chroot/etc/profile.d/ps-prompt.sh
 install -D -m 0644 app/ps-branding/Ps-Obsidian.colorscheme config/includes.chroot/usr/share/konsole/Ps-Obsidian.colorscheme
