@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Run with Ps-◇ Wine
+GenericName=Windows Application Launcher
+Comment=Launch this Windows executable with an isolated Wine profile
+Exec=/usr/bin/ps-run-exe %f
+Icon=wine
+Terminal=true
+Categories=System;Emulator;
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;
+StartupNotify=true
